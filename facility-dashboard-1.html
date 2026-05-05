@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Facility Management Dashboard – HUMAIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#1D7A4F;--teal2:#2EA866;--teal3:#3DC97D;--teal-bg:#E8F5EE;
+  --navy:#0B1F3A;--navy2:#162D4A;--navy3:#1E3D5C;
+  --gold:#F59E0B;--gold-bg:#FFFBEB;
+  --red:#EF4444;--red-bg:#FEF2F2;
+  --green:#16A34A;--green-bg:#DCFCE7;
+  --slate:#64748B;--slate2:#94A3B8;--slate3:#E2E8F0;--slate4:#F8FAFC;
+  --card:#FFFFFF;
+  --font:'Inter',sans-serif;
+  --sw:230px;
+  --sh:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.06);
+  --sh2:0 24px 64px rgba(0,0,0,.18);
+}
+body{font-family:var(--font);background:#F0F4F8;color:#1E293B;display:flex;min-height:100vh;font-size:13px;line-height:1.5}
+
+/* ══ SIDEBAR ══════════════════════════════════ */
+.sidebar{
+  width:var(--sw);
+  background:linear-gradient(180deg,#0A1A2E 0%,#0F2640 60%,#0D2238 100%);
+  position:fixed;top:0;left:0;height:100vh;
+  display:flex;flex-direction:column;z-index:200;
+  box-shadow:4px 0 28px rgba(0,0,0,.22);
+}
+
+/* Logo area */
+.sb-logo-area{
+  padding:24px 18px 20px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;gap:11px;
+}
+/* HUMAIN logo recreation */
+.humain-logo{
+  width:42px;height:42px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(145deg,#1A5C38 0%,#2EA866 50%,#1D7A4F 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(46,168,102,.4);
+  position:relative;overflow:hidden;
+}
+.humain-logo::before{
+  content:'H';
+  font-family:var(--font);font-size:22px;font-weight:900;
+  color:#fff;letter-spacing:-1px;
+  text-shadow:0 2px 6px rgba(0,0,0,.3);
+}
+.sb-brand-text{min-width:0}
+.sb-name{color:#fff;font-size:15px;font-weight:800;letter-spacing:-.3px;line-height:1.2}
+.sb-sub{color:rgba(46,168,102,.9);font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-top:1px}
+
+.sb-nav{padding:12px 10px;flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.sb-nav::-webkit-scrollbar{width:0}
+.nav-section-label{
+  font-size:8px;font-weight:700;color:rgba(255,255,255,.2);
+  letter-spacing:1.8px;text-transform:uppercase;
+  padding:16px 10px 7px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9.5px 12px;border-radius:9px;
+  color:rgba(255,255,255,.45);font-size:12.5px;font-weight:500;
+  cursor:pointer;transition:all .17s;user-select:none;margin-bottom:1px;
+}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.82)}
+.nav-item.active{
+  background:linear-gradient(135deg,rgba(29,122,79,.95),rgba(46,168,102,.85));
+  color:#fff;font-weight:700;
+  box-shadow:0 3px 14px rgba(29,122,79,.45);
+}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0;opacity:.75}
+.nav-item.active .nav-icon{opacity:1}
+
+.sb-footer{
+  padding:14px 18px;border-top:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:9px;
+}
+.sb-footer-logo{
+  width:28px;height:28px;border-radius:7px;flex-shrink:0;
+  background:linear-gradient(145deg,#1A5C38,#2EA866);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:900;color:#fff;
+}
+.sb-footer-text{font-size:8.5px;color:rgba(255,255,255,.25);line-height:1.5}
+.sb-footer-text strong{color:rgba(255,255,255,.4);font-size:9px}
+
+/* ══ MAIN ═════════════════════════════════════ */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ══ TOPBAR ════════════════════════════════════ */
+.topbar{
+  background:#fff;border-bottom:1px solid var(--slate3);
+  height:64px;display:flex;align-items:center;
+  padding:0 22px;gap:10px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 1px 0 var(--slate3),0 3px 10px rgba(0,0,0,.04);
+}
+.tb-logo{
+  width:34px;height:34px;border-radius:8px;flex-shrink:0;
+  background:linear-gradient(145deg,#1A5C38,#2EA866);
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:900;color:#fff;
+  box-shadow:0 2px 8px rgba(29,122,79,.35);
+}
+.tb-title{font-size:16px;font-weight:800;color:var(--navy);letter-spacing:-.4px}
+.tb-spacer{flex:1}
+.tb-filters{display:flex;align-items:center;gap:8px}
+
+.filter-group{display:flex;flex-direction:column;gap:2.5px}
+.filter-label{font-size:8px;font-weight:700;color:var(--slate2);text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+.filter-select{
+  border:1.5px solid var(--slate3);border-radius:8px;
+  padding:5px 26px 5px 9px;font-size:11.5px;font-weight:600;
+  font-family:var(--font);color:#1E293B;min-width:88px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M0 0l4.5 5L9 0z' fill='%2394A3B8'/%3E%3C/svg%3E") no-repeat right 8px center/9px,#fff;
+  -webkit-appearance:none;cursor:pointer;outline:none;transition:border-color .14s;
+}
+.filter-select:focus{border-color:var(--teal)}
+
+/* Date slicer */
+.ds-wrap{position:relative}
+.ds-trigger{
+  display:flex;align-items:center;gap:7px;
+  border:1.5px solid var(--slate3);border-radius:8px;
+  padding:5px 11px;background:#fff;cursor:pointer;
+  transition:all .16s;white-space:nowrap;
+}
+.ds-trigger:hover,.ds-trigger.open{border-color:var(--teal);box-shadow:0 0 0 3px rgba(29,122,79,.1)}
+.ds-icon-box{width:26px;height:26px;border-radius:6px;background:var(--teal-bg);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ds-content{min-width:0}
+.ds-lbl{font-size:8px;font-weight:700;color:var(--slate2);text-transform:uppercase;letter-spacing:.8px}
+.ds-val{font-size:11px;font-weight:700;color:var(--navy)}
+.ds-caret{color:var(--slate2);font-size:9px;flex-shrink:0;transition:transform .18s}
+.ds-trigger.open .ds-caret{transform:rotate(180deg)}
+
+.date-popup{
+  display:none;position:absolute;top:calc(100% + 8px);right:0;
+  background:#fff;border:1px solid var(--slate3);border-radius:14px;
+  box-shadow:var(--sh2);padding:18px;z-index:400;width:310px;
+}
+.date-popup.show{display:block;animation:popIn .14s ease}
+@keyframes popIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.dp-head{font-size:12px;font-weight:800;color:var(--navy);margin-bottom:12px}
+.dp-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.chip{padding:4px 11px;border-radius:20px;border:1.5px solid var(--slate3);background:#fff;font-family:var(--font);font-size:10.5px;font-weight:600;color:var(--slate);cursor:pointer;transition:all .13s}
+.chip:hover{border-color:var(--teal);color:var(--teal)}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.dp-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.dp-ig label{font-size:8px;font-weight:700;color:var(--slate2);text-transform:uppercase;letter-spacing:.7px;display:block;margin-bottom:4px}
+.dp-ig input[type=date]{width:100%;padding:6px 9px;border:1.5px solid var(--slate3);border-radius:7px;font-family:var(--font);font-size:11.5px;font-weight:600;color:var(--navy);outline:none}
+.dp-ig input[type=date]:focus{border-color:var(--teal)}
+.dp-actions{display:flex;gap:7px;justify-content:flex-end}
+.btn-ghost{background:#fff;color:var(--slate);border:1.5px solid var(--slate3);border-radius:7px;padding:6px 13px;font-size:11.5px;font-weight:600;font-family:var(--font);cursor:pointer;transition:.14s}
+.btn-ghost:hover{border-color:var(--slate)}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;border:none;border-radius:7px;padding:6px 16px;font-size:11.5px;font-weight:700;font-family:var(--font);cursor:pointer;box-shadow:0 3px 10px rgba(29,122,79,.3);transition:.14s}
+.btn-primary:hover{filter:brightness(1.06)}
+
+.upd-pill{display:flex;align-items:center;gap:6px;background:var(--slate4);border:1.5px solid var(--slate3);border-radius:8px;padding:5px 10px;white-space:nowrap}
+.upd-pill .up-lbl{font-size:8px;font-weight:700;color:var(--slate2);text-transform:uppercase;letter-spacing:.7px}
+.upd-pill strong{font-size:10.5px;font-weight:700;color:var(--navy)}
+
+/* ══ CONTENT GRID ══════════════════════════════ */
+.content{padding:16px 22px 22px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* ══ SECTION CARDS ═════════════════════════════ */
+.scard{background:var(--card);border-radius:14px;box-shadow:var(--sh);border:1px solid rgba(226,232,240,.8);overflow:hidden}
+.scard-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 18px 11px;border-bottom:1px solid var(--slate3);
+  background:#FAFBFC;
+}
+.scard-title-group{display:flex;align-items:center;gap:8px}
+.snum{width:20px;height:20px;border-radius:6px;background:var(--navy);color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.scard-title{font-size:10.5px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.7px}
+.vd-btn{
+  display:flex;align-items:center;gap:4px;
+  font-size:11px;font-weight:700;color:var(--teal);cursor:pointer;
+  padding:5px 11px;border-radius:7px;border:1.5px solid var(--teal-bg);
+  background:var(--teal-bg);transition:all .15s;white-space:nowrap;
+}
+.vd-btn:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.scard-body{padding:15px 18px}
+
+/* ── SECTION 1: SPACE ─────────────────────── */
+.space-layout{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start;margin-bottom:14px}
+.donut-box{position:relative;width:128px;height:128px;cursor:pointer;flex-shrink:0}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.donut-pct{font-size:26px;font-weight:900;color:var(--navy);letter-spacing:-1.5px;line-height:1}
+.donut-lbl{font-size:8.5px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.donut-legend{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.dl{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:500;color:var(--slate)}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.stat-grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.stat-tile{background:var(--slate4);border:1.5px solid var(--slate3);border-radius:11px;padding:11px 13px;transition:border-color .14s}
+.stat-tile:hover{border-color:var(--teal)}
+.st-label{font-size:9px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.st-value{font-size:24px;font-weight:900;color:var(--navy);letter-spacing:-1px;line-height:1}
+.st-note{font-size:8.5px;font-weight:500;color:var(--slate2);margin-top:3px}
+
+/* Floor plan */
+.fp-box{background:var(--slate4);border:1.5px solid var(--slate3);border-radius:11px;padding:12px 13px}
+.fp-title{font-size:10.5px;font-weight:700;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.fp-hint{font-size:8.5px;color:var(--slate2);font-weight:500}
+.fp-grid{display:grid;grid-template-columns:repeat(14,1fr);gap:3px}
+.fp-cell{aspect-ratio:1;border-radius:3px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.fp-cell:hover{transform:scale(1.35);box-shadow:0 2px 6px rgba(0,0,0,.2);z-index:1;position:relative}
+.fp-cell.occ{background:#1D7A4F}
+.fp-cell.avail{background:#F97316}
+.fp-cell.open{background:#F59E0B}
+.fp-cell.util{background:#CBD5E1}
+.fp-leg{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
+.fpl{display:flex;align-items:center;gap:5px;font-size:9px;font-weight:600;color:var(--slate)}
+.fpl-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* ── SECTION 2: OPS ──────────────────────── */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.kpi-tile{background:var(--slate4);border:1.5px solid var(--slate3);border-radius:11px;padding:9px 7px;text-align:center;transition:all .16s}
+.kpi-tile:hover{border-color:var(--teal);background:var(--teal-bg)}
+.kpi-tile.danger:hover{border-color:var(--red);background:var(--red-bg)}
+.kpi-label{font-size:8.5px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.kpi-val{font-size:22px;font-weight:900;color:var(--navy);letter-spacing:-1px;line-height:1;margin-bottom:2px}
+.kpi-val.red{color:var(--red)}
+.kpi-val.green{color:var(--green)}
+.kpi-ico{font-size:13px}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chart-title{font-size:10.5px;font-weight:700;color:var(--navy);margin-bottom:9px}
+.hint-tag{font-size:8.5px;color:var(--slate2);font-weight:500;margin-left:4px}
+
+.hbar-row{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.hbar-name{font-size:10px;font-weight:600;color:var(--slate);width:62px;flex-shrink:0}
+.hbar-track{flex:1;height:10px;background:var(--slate3);border-radius:20px;overflow:hidden;cursor:pointer}
+.hbar-track:hover{opacity:.8}
+.hbar-fill{height:100%;border-radius:20px;transition:width .45s ease}
+.hbar-val{font-size:9.5px;font-weight:700;color:#1E293B;min-width:50px;text-align:right;white-space:nowrap}
+
+.donut-container{position:relative;height:155px;cursor:pointer}
+
+/* ── SECTION 3: IT ───────────────────────── */
+.it-grid{display:grid;grid-template-columns:106px 1fr;gap:14px;align-items:start}
+.it-donut-box{position:relative;width:100px;height:100px;cursor:pointer}
+.it-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.it-pct{font-size:22px;font-weight:900;color:var(--navy);letter-spacing:-.8px;line-height:1}
+.it-sub{font-size:8px;font-weight:600;color:var(--slate);text-transform:uppercase;line-height:1.3;margin-top:2px}
+.drill-cta{font-size:8px;font-weight:600;color:var(--slate2);text-align:center;margin-top:4px}
+
+.it-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px}
+.it-kpi{background:var(--slate4);border:1.5px solid var(--slate3);border-radius:9px;padding:8px 9px}
+.it-kpi-lbl{font-size:8.5px;font-weight:700;color:var(--slate);margin-bottom:3px}
+.it-kpi-val{font-size:18px;font-weight:900;color:var(--navy);letter-spacing:-.5px;line-height:1}
+.it-kpi-val.green{color:var(--green)}
+.it-kpi-val.red{color:var(--red)}
+
+.stk-section-title{font-size:10px;font-weight:700;color:var(--navy);margin-bottom:5px}
+.stk-legend{display:flex;gap:8px;margin-bottom:7px}
+.stk-lg{display:flex;align-items:center;gap:4px;font-size:8.5px;font-weight:600;color:var(--slate)}
+.stk-lg-dot{width:8px;height:8px;border-radius:50%}
+.stk-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.stk-name{font-size:10px;font-weight:600;color:var(--slate);width:62px;flex-shrink:0}
+.stk-bar{flex:1;height:12px;border-radius:20px;overflow:hidden;display:flex}
+.stk-p{background:#1D7A4F}
+.stk-q{background:#F59E0B}
+.stk-nums{font-size:9px;font-weight:600;color:var(--slate);min-width:44px;text-align:right}
+
+.it-req-box{background:var(--slate4);border:1.5px solid var(--slate3);border-radius:10px;padding:10px 12px;margin-top:8px}
+.it-req-title{font-size:9.5px;font-weight:800;color:var(--navy);margin-bottom:7px}
+.it-req-row{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--slate);margin-bottom:5px}
+.it-req-val{font-weight:700;color:var(--navy)}
+
+.footnote{font-size:8.5px;color:var(--slate2);margin-top:10px;font-weight:500}
+
+/* ── SECTION 4: ONBOARDING ───────────────── */
+.ob-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:13px}
+.ob-kpi{background:var(--slate4);border:1.5px solid var(--slate3);border-radius:11px;padding:9px 8px;text-align:center}
+.ob-kpi-lbl{font-size:8.5px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.ob-kpi-val{font-size:22px;font-weight:900;color:var(--navy);letter-spacing:-1px;line-height:1;margin-bottom:2px}
+.ob-kpi-val.green{color:var(--green)}
+.ob-kpi-val.red{color:var(--red)}
+
+.ob-charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.funnel-wrap{display:flex;flex-direction:column;align-items:center}
+.fn-bar{
+  display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:700;color:#fff;height:36px;border-radius:8px;
+  cursor:pointer;transition:filter .14s;margin-bottom:2px;
+}
+.fn-bar:hover{filter:brightness(1.1)}
+.fn-arrow{width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;margin:0 auto 2px}
+
+.cl-item{margin-bottom:9px}
+.cl-top{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:600;color:#1E293B;margin-bottom:4px}
+.cl-pct{font-weight:800;color:var(--navy)}
+.prog-track{height:7px;background:var(--slate3);border-radius:20px;overflow:hidden}
+.prog-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#1D7A4F,#2EA866);transition:width .55s ease}
+
+/* ── COMING SOON overlay ─────────────────── */
+.coming-soon-overlay{
+  position:absolute;inset:0;
+  background:rgba(248,250,252,.92);
+  backdrop-filter:blur(3px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:13px;z-index:50;
+}
+.cs-badge{
+  background:linear-gradient(135deg,#0B1F3A,#1E3D5C);
+  color:#fff;border-radius:12px;padding:16px 28px;text-align:center;
+  box-shadow:0 8px 32px rgba(11,31,58,.25);
+}
+.cs-title{font-size:15px;font-weight:800;color:#fff;letter-spacing:-.2px}
+.cs-sub{font-size:11px;color:rgba(255,255,255,.55);margin-top:4px}
+.cs-dot{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:10px;color:rgba(46,168,102,.9);font-weight:700}
+.cs-pulse{width:8px;height:8px;border-radius:50%;background:#2EA866;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+
+/* ══ DETAILS PANEL ══════════════════════════════ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(11,31,58,.46);z-index:500;backdrop-filter:blur(3px)}
+.overlay.open{display:flex;justify-content:flex-end;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.panel{
+  width:576px;max-width:92vw;height:100vh;background:#fff;
+  display:flex;flex-direction:column;
+  box-shadow:-16px 0 56px rgba(0,0,0,.18);
+  animation:slideIn .22s ease;
+}
+@keyframes slideIn{from{transform:translateX(32px);opacity:0}to{transform:translateX(0);opacity:1}}
+.panel-head{
+  padding:20px 24px;
+  background:linear-gradient(135deg,#0B1F3A,#1E3D5C);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.panel-head-info{}
+.ph-title{color:#fff;font-size:15px;font-weight:800;letter-spacing:-.2px}
+.ph-sub{color:rgba(255,255,255,.45);font-size:11px;margin-top:2px;font-weight:500}
+.panel-close{
+  width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.1);
+  border:none;cursor:pointer;font-size:15px;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:var(--font);
+  transition:.14s;
+}
+.panel-close:hover{background:rgba(239,68,68,.75)}
+.panel-body{flex:1;overflow-y:auto;padding:22px 24px}
+.panel-body::-webkit-scrollbar{width:4px}
+.panel-body::-webkit-scrollbar-thumb{background:var(--slate3);border-radius:20px}
+
+.p-section{margin-bottom:22px}
+.p-section-title{font-size:11.5px;font-weight:800;color:var(--navy);letter-spacing:-.1px;padding-bottom:9px;border-bottom:2px solid var(--slate3);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.p-kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.p-kpi{background:var(--slate4);border:1.5px solid var(--slate3);border-radius:10px;padding:12px 14px}
+.p-kpi-label{font-size:8.5px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.p-kpi-val{font-size:26px;font-weight:900;color:var(--navy);letter-spacing:-1px;line-height:1}
+.p-kpi-val.green{color:var(--green)}
+.p-kpi-val.red{color:var(--red)}
+.p-kpi-val.gold{color:var(--gold)}
+
+.dtable{width:100%;border-collapse:collapse;font-size:11.5px}
+.dtable th{background:var(--slate4);color:var(--slate);font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;padding:8px 12px;text-align:left;border-bottom:2px solid var(--slate3)}
+.dtable td{padding:9px 12px;border-bottom:1px solid var(--slate3);font-weight:500;color:#1E293B;vertical-align:middle}
+.dtable tr:last-child td{border-bottom:none}
+.dtable tr:hover td{background:var(--slate4)}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:9.5px;font-weight:700;white-space:nowrap}
+.badge.green{background:var(--green-bg);color:#15803D}
+.badge.red{background:var(--red-bg);color:var(--red)}
+.badge.gold{background:var(--gold-bg);color:#B45309}
+.badge.blue{background:#EFF6FF;color:#1D4ED8}
+.badge.gray{background:var(--slate4);color:var(--slate)}
+
+/* ══ DRILL MODAL ════════════════════════════════ */
+.drill-overlay{display:none;position:fixed;inset:0;background:rgba(11,31,58,.52);z-index:600;backdrop-filter:blur(4px);align-items:center;justify-content:center}
+.drill-overlay.open{display:flex;animation:fadeIn .16s ease}
+.drill-modal{background:#fff;border-radius:18px;padding:24px;width:470px;max-width:94vw;box-shadow:var(--sh2);animation:slideUp .18s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.dm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.dm-title{font-size:13.5px;font-weight:800;color:var(--navy);letter-spacing:-.2px}
+.dm-close{width:28px;height:28px;border-radius:7px;background:var(--slate4);border:none;cursor:pointer;font-size:14px;color:var(--slate);display:flex;align-items:center;justify-content:center;font-family:var(--font);transition:.14s}
+.dm-close:hover{background:var(--red-bg);color:var(--red)}
+.dm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.dm-chip{padding:5px 13px;border-radius:20px;border:1.5px solid var(--slate3);background:#fff;font-family:var(--font);font-size:11px;font-weight:600;color:var(--slate);cursor:pointer;transition:.13s}
+.dm-chip:hover{border-color:var(--teal);color:var(--teal)}
+.dm-chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.dm-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.dm-ig label{font-size:8px;font-weight:700;color:var(--slate2);text-transform:uppercase;letter-spacing:.8px;display:block;margin-bottom:5px}
+.dm-ig input[type=date]{width:100%;padding:8px 11px;border:1.5px solid var(--slate3);border-radius:8px;font-family:var(--font);font-size:12.5px;font-weight:600;color:var(--navy);outline:none}
+.dm-ig input[type=date]:focus{border-color:var(--teal)}
+.dm-preview{background:linear-gradient(135deg,var(--teal-bg),#f0fff8);border:1.5px solid rgba(29,122,79,.2);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.dm-prev-lbl{font-size:8px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.dm-prev-range{font-size:13.5px;font-weight:800;color:var(--navy)}
+.dm-prev-days{font-size:10.5px;color:var(--slate);font-weight:500;margin-top:2px}
+.dm-acts{display:flex;gap:8px;justify-content:flex-end}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;border-radius:10px;padding:11px 16px;font-size:11.5px;font-weight:700;box-shadow:var(--sh2);z-index:700;display:none;align-items:center;gap:7px}
+.toast.show{display:flex;animation:slideUp .22s ease}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--slate3);border-radius:20px}
+</style>
+</head>
+<body>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside class="sidebar">
+  <div class="sb-logo-area">
+    <div class="humain-logo"></div>
+    <div class="sb-brand-text">
+      <div class="sb-name">HUMAIN</div>
+      <div class="sb-sub">Facility Management</div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="nav-section-label">Dashboard</div>
+    <div class="nav-item active">
+      <span class="nav-icon">&#9635;</span>Overview
+    </div>
+    <div class="nav-item" onclick="openDetails('space')">
+      <span class="nav-icon">&#127970;</span>Space &amp; Occupancy
+    </div>
+    <div class="nav-item" onclick="openDetails('ops')">
+      <span class="nav-icon">&#128295;</span>Operations &amp; Maint.
+    </div>
+    <div class="nav-item" onclick="openDetails('it')">
+      <span class="nav-icon">&#128187;</span>IT Readiness
+    </div>
+    <div class="nav-item" onclick="openDetails('onboard')">
+      <span class="nav-icon">&#128101;</span>Employee Onboarding
+    </div>
+  </nav>
+
+  <div class="sb-footer">
+    <div class="sb-footer-logo">H</div>
+    <div class="sb-footer-text">
+      <strong>HUMAIN</strong>
+      Humanize · Innovate · Transform
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════ MAIN ══════════ -->
+<main class="main">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="tb-logo">H</div>
+  <span class="tb-title">Facility Management Dashboard</span>
+  <div class="tb-spacer"></div>
+  <div class="tb-filters">
+
+    <div class="filter-group">
+      <span class="filter-label">Area</span>
+      <select class="filter-select" id="fArea" onchange="applyFilters()">
+        <option>Alkhubar</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <span class="filter-label">Location</span>
+      <select class="filter-select" id="fLoc" onchange="applyFilters()">
+        <option value="alkhaldi">Alkhaldi Tower</option>
+        <option value="ader">Ader Tower</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <span class="filter-label">Department</span>
+      <select class="filter-select" id="fDept" onchange="applyFilters()">
+        <option>All</option>
+        <option>Infrastructure</option>
+        <option>AI Research</option>
+        <option>Software Dev</option>
+        <option>Energy Resources</option>
+      </select>
+    </div>
+
+    <!-- Date Slicer -->
+    <div class="filter-group">
+      <span class="filter-label">Date Range</span>
+      <div class="ds-wrap">
+        <div class="ds-trigger" id="dsTrigger" onclick="toggleDatePopup(event)">
+          <div class="ds-icon-box">&#128197;</div>
+          <div class="ds-content">
+            <div class="ds-lbl">Period</div>
+            <div class="ds-val" id="dsValTxt">All Time</div>
+          </div>
+          <span class="ds-caret">&#9660;</span>
+        </div>
+        <div class="date-popup" id="datePopup">
+          <div class="dp-head">&#128202; Select Date Range</div>
+          <div class="dp-chips">
+            <button class="chip" onclick="setChip('today',this)">Today</button>
+            <button class="chip" onclick="setChip('last7',this)">Last 7 Days</button>
+            <button class="chip" onclick="setChip('last30',this)">Last 30 Days</button>
+            <button class="chip" onclick="setChip('thisMonth',this)">This Month</button>
+            <button class="chip" onclick="setChip('lastMonth',this)">Last Month</button>
+            <button class="chip" onclick="setChip('thisQ',this)">This Quarter</button>
+            <button class="chip on" onclick="setChip('all',this)">All Time</button>
+          </div>
+          <div class="dp-inputs">
+            <div class="dp-ig"><label>Start Date</label><input type="date" id="dpS" value="2025-01-01"/></div>
+            <div class="dp-ig"><label>End Date</label><input type="date" id="dpE" value="2025-06-30"/></div>
+          </div>
+          <div class="dp-actions">
+            <button class="btn-ghost" onclick="closeDatePopup()">Cancel</button>
+            <button class="btn-primary" onclick="commitDate()">Apply &#10003;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="upd-pill">
+      <span style="font-size:13px">&#128336;</span>
+      <div>
+        <div class="up-lbl">Last Updated</div>
+        <strong id="lastUpdTxt">Jun 30, 2025  09:30 AM</strong>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══ DASHBOARD GRID ══ -->
+<div class="content" id="dashContent">
+
+<!-- ── 1: SPACE & OCCUPANCY ─────────────── -->
+<div class="scard" style="position:relative" id="card-space">
+  <div class="scard-head">
+    <div class="scard-title-group">
+      <span class="snum">1</span>
+      <span class="scard-title">Space &amp; Occupancy</span>
+    </div>
+    <button class="vd-btn" onclick="openDetails('space')">View Details &#8250;</button>
+  </div>
+  <div class="scard-body">
+    <div class="space-layout">
+      <div>
+        <div class="donut-box" onclick="openDrill('Occupancy Breakdown')">
+          <canvas id="occChart" width="128" height="128"></canvas>
+          <div class="donut-center">
+            <div class="donut-pct" id="occPct">82%</div>
+            <div class="donut-lbl">Occupancy</div>
+          </div>
+        </div>
+        <div class="donut-legend">
+          <div class="dl"><span class="dl-dot" style="background:#1D7A4F"></span><span id="leg1">Occupied – 20</span></div>
+          <div class="dl"><span class="dl-dot" style="background:#F97316"></span><span id="leg2">Available – 9</span></div>
+          <div class="dl"><span class="dl-dot" style="background:#F59E0B"></span><span id="leg3">Open Space – 14</span></div>
+        </div>
+      </div>
+      <div class="stat-grid2">
+        <div class="stat-tile">
+          <div class="st-label">Total Offices</div>
+          <div class="st-value" id="sTotalOff">34</div>
+          <div class="st-note">across 2 floors</div>
+        </div>
+        <div class="stat-tile">
+          <div class="st-label">Occupied</div>
+          <div class="st-value" id="sOccOff">20</div>
+          <div class="st-note">private offices</div>
+        </div>
+        <div class="stat-tile">
+          <div class="st-label">Open Desks</div>
+          <div class="st-value" id="sOpenDesks">14</div>
+          <div class="st-note">total capacity</div>
+        </div>
+        <div class="stat-tile">
+          <div class="st-label">Available</div>
+          <div class="st-value" id="sAvail">9</div>
+          <div class="st-note">free offices</div>
+        </div>
+      </div>
+    </div>
+    <div class="fp-box">
+      <div class="fp-title">
+        Floor Plan – All Floors
+        <span class="fp-hint">click cell to drill</span>
+      </div>
+      <div class="fp-grid" id="fpGrid"></div>
+      <div class="fp-leg">
+        <div class="fpl"><span class="fpl-dot" style="background:#1D7A4F"></span>Occupied</div>
+        <div class="fpl"><span class="fpl-dot" style="background:#F97316"></span>Available</div>
+        <div class="fpl"><span class="fpl-dot" style="background:#F59E0B"></span>Open Space</div>
+        <div class="fpl"><span class="fpl-dot" style="background:#CBD5E1"></span>Utility</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 2: OPERATIONS & MAINTENANCE ──────── -->
+<div class="scard" style="position:relative" id="card-ops">
+  <div class="scard-head">
+    <div class="scard-title-group">
+      <span class="snum">2</span>
+      <span class="scard-title">Operations &amp; Maintenance</span>
+    </div>
+    <button class="vd-btn" onclick="openDetails('ops')">View Details &#8250;</button>
+  </div>
+  <div class="scard-body">
+    <div class="kpi-row">
+      <div class="kpi-tile"><div class="kpi-label">Total</div><div class="kpi-val" id="woTot">122</div><div class="kpi-ico">&#128203;</div></div>
+      <div class="kpi-tile"><div class="kpi-label">Completed</div><div class="kpi-val green" id="woComp">116</div><div class="kpi-ico">&#9989;</div></div>
+      <div class="kpi-tile"><div class="kpi-label">In Progress</div><div class="kpi-val" id="woProg">4</div><div class="kpi-ico">&#9881;</div></div>
+      <div class="kpi-tile danger"><div class="kpi-label">Delayed</div><div class="kpi-val red" id="woDel">2</div><div class="kpi-ico">&#9888;</div></div>
+      <div class="kpi-tile"><div class="kpi-label">Comp. Rate</div><div class="kpi-val green" id="woRate" style="font-size:18px">95%</div><div class="kpi-ico">&#128200;</div></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="chart-title">By Category <span class="hint-tag">(click bar)</span></div>
+        <div id="opsBarChart"></div>
+      </div>
+      <div>
+        <div class="chart-title">Status Overview <span class="hint-tag">(click)</span></div>
+        <div class="donut-container" onclick="openDrill('Operations Trend')">
+          <canvas id="opsDonut"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 3: IT READINESS ──────────────────── -->
+<div class="scard" style="position:relative" id="card-it">
+  <div class="scard-head">
+    <div class="scard-title-group">
+      <span class="snum">3</span>
+      <span class="scard-title">IT Readiness</span>
+    </div>
+    <button class="vd-btn" onclick="openDetails('it')">View Details &#8250;</button>
+  </div>
+  <div class="scard-body">
+    <div class="it-grid">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--navy);margin-bottom:7px">Overall Readiness</div>
+        <div class="it-donut-box" onclick="openDrill('IT Readiness Trend')">
+          <canvas id="itChart" width="100" height="100"></canvas>
+          <div class="it-center">
+            <div class="it-pct" id="itPctTxt">56%</div>
+            <div class="it-sub">Delivered</div>
+          </div>
+        </div>
+        <div class="drill-cta">click to drill</div>
+      </div>
+      <div>
+        <div class="it-kpis">
+          <div class="it-kpi"><div class="it-kpi-lbl">Laptops Req.</div><div class="it-kpi-val">10</div></div>
+          <div class="it-kpi"><div class="it-kpi-lbl">Delivered</div><div class="it-kpi-val green">9</div></div>
+          <div class="it-kpi"><div class="it-kpi-lbl">Remaining</div><div class="it-kpi-val red">1</div></div>
+          <div class="it-kpi"><div class="it-kpi-lbl">Screens Req.</div><div class="it-kpi-val">33</div></div>
+          <div class="it-kpi"><div class="it-kpi-lbl">Delivered</div><div class="it-kpi-val green">6</div></div>
+          <div class="it-kpi"><div class="it-kpi-lbl">Remaining</div><div class="it-kpi-val red">27</div></div>
+        </div>
+        <div class="stk-section-title">Delivery Progress</div>
+        <div class="stk-legend">
+          <div class="stk-lg"><span class="stk-lg-dot" style="background:#1D7A4F"></span>Delivered</div>
+          <div class="stk-lg"><span class="stk-lg-dot" style="background:#F59E0B"></span>Remaining</div>
+        </div>
+        <div class="stk-row">
+          <span class="stk-name">Laptops</span>
+          <div class="stk-bar">
+            <div class="stk-p" style="width:90%"></div>
+            <div class="stk-q" style="width:10%"></div>
+          </div>
+          <span class="stk-nums">9 / 1</span>
+        </div>
+        <div class="stk-row">
+          <span class="stk-name">Screens</span>
+          <div class="stk-bar">
+            <div class="stk-p" style="width:18%"></div>
+            <div class="stk-q" style="width:82%"></div>
+          </div>
+          <span class="stk-nums">6 / 27</span>
+        </div>
+        <div class="it-req-box">
+          <div class="it-req-title">&#128202; IT Requests Summary</div>
+          <div class="it-req-row"><span>Total Requests</span><span class="it-req-val">18</span></div>
+          <div class="it-req-row"><span>Completed</span><span class="it-req-val" style="color:var(--green)">18</span></div>
+          <div class="it-req-row"><span>IT Support Confirmation</span><span class="it-req-val" style="color:var(--green)">&#10003; Confirmed</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="footnote">&#9432; Data includes all active IT requests for current period.</div>
+  </div>
+</div>
+
+<!-- ── 4: EMPLOYEE ONBOARDING ────────────── -->
+<div class="scard" style="position:relative" id="card-onboard">
+  <div class="scard-head">
+    <div class="scard-title-group">
+      <span class="snum">4</span>
+      <span class="scard-title">Employee Onboarding</span>
+    </div>
+    <button class="vd-btn" onclick="openDetails('onboard')">View Details &#8250;</button>
+  </div>
+  <div class="scard-body">
+    <div class="ob-kpis">
+      <div class="ob-kpi"><div class="ob-kpi-lbl">Total Employees</div><div class="ob-kpi-val">5</div><span style="font-size:13px">&#128101;</span></div>
+      <div class="ob-kpi"><div class="ob-kpi-lbl">Completed</div><div class="ob-kpi-val green">5</div><span style="font-size:13px">&#9989;</span></div>
+      <div class="ob-kpi"><div class="ob-kpi-lbl">In Progress</div><div class="ob-kpi-val">0</div><span style="font-size:13px">&#9881;</span></div>
+      <div class="ob-kpi"><div class="ob-kpi-lbl">Delayed</div><div class="ob-kpi-val">0</div><span style="font-size:13px">&#9888;</span></div>
+    </div>
+    <div class="ob-charts">
+      <div>
+        <div class="chart-title">Pipeline <span class="hint-tag">(click)</span></div>
+        <div class="funnel-wrap" id="funnelEl"></div>
+      </div>
+      <div>
+        <div class="chart-title">Checklist Progress</div>
+        <div id="clEl"></div>
+      </div>
+    </div>
+    <div class="footnote">&#9432; Checklist completion based on completed onboarding tasks.</div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</main>
+
+<!-- ══ DETAILS PANEL ════════════════════════════ -->
+<div class="overlay" id="detailsOverlay" onclick="closeDetails()">
+  <div class="panel" onclick="event.stopPropagation()">
+    <div class="panel-head">
+      <div class="panel-head-info">
+        <div class="ph-title" id="panelTitle">Details</div>
+        <div class="ph-sub" id="panelSub">Detailed breakdown</div>
+      </div>
+      <button class="panel-close" onclick="closeDetails()">&#10005;</button>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+  </div>
+</div>
+
+<!-- ══ DRILL MODAL ══════════════════════════════ -->
+<div class="drill-overlay" id="drillOverlay" onclick="closeDrill()">
+  <div class="drill-modal" onclick="event.stopPropagation()">
+    <div class="dm-head">
+      <div class="dm-title" id="drillTitle">&#128197; Select Period</div>
+      <button class="dm-close" onclick="closeDrill()">&#10005;</button>
+    </div>
+    <div class="dm-chips">
+      <button class="dm-chip" onclick="dmChip('today',this)">Today</button>
+      <button class="dm-chip" onclick="dmChip('last7',this)">Last 7 Days</button>
+      <button class="dm-chip" onclick="dmChip('last30',this)">Last 30 Days</button>
+      <button class="dm-chip" onclick="dmChip('thisMonth',this)">This Month</button>
+      <button class="dm-chip" onclick="dmChip('lastMonth',this)">Last Month</button>
+      <button class="dm-chip" onclick="dmChip('thisQ',this)">This Quarter</button>
+      <button class="dm-chip on" onclick="dmChip('all',this)">All Time</button>
+    </div>
+    <div class="dm-inputs">
+      <div class="dm-ig"><label>Start Date</label><input type="date" id="dmS" value="2025-01-01" onchange="syncDmPrev()"/></div>
+      <div class="dm-ig"><label>End Date</label><input type="date" id="dmE" value="2025-06-30" onchange="syncDmPrev()"/></div>
+    </div>
+    <div class="dm-preview">
+      <div class="dm-prev-lbl">Selected Period</div>
+      <div class="dm-prev-range" id="dmPrevRange">Jan 1 – Jun 30, 2025</div>
+      <div class="dm-prev-days" id="dmPrevDays">180 days of data</div>
+    </div>
+    <div class="dm-acts">
+      <button class="btn-ghost" onclick="closeDrill()">Cancel</button>
+      <button class="btn-primary" onclick="commitDrill()">Apply to Dashboard &#10003;</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+const RAW = {
+  floors:[
+    {name:'1st Floor',total:27,private:17,open:10,occPrivate:17,occOpen:4,available:6},
+    {name:'3rd Floor',total:7, private:3, open:4, occPrivate:3, occOpen:1, available:3},
+  ],
+  ops:[
+    {cat:'AC',         total:86,comp:82,prog:2,delay:2},
+    {cat:'Electrical', total:7, comp:5, prog:2,delay:0},
+    {cat:'Plumbing',   total:7, comp:7, prog:0,delay:0},
+    {cat:'Civil Works',total:4, comp:4, prog:0,delay:0},
+    {cat:'Cleaning',   total:18,comp:18,prog:0,delay:0},
+  ],
+  opsTotal:{total:122,comp:116,prog:4,delay:2},
+  it:{
+    laptopsReq:10,laptopsDel:9,laptopsRem:1,
+    screensReq:33,screensDel:6,screensRem:27,
+    totalReq:18,totalComp:18,confirmed:true,
+    employees:[
+      {name:'Raed Aljubran',    office:'111',       item:'Screen',status:'Delivered'},
+      {name:'Nasser Alqahtani', office:'110',       item:'Screen',status:'Delivered'},
+      {name:'Mohammed Azahrani',office:'103',       item:'Screen',status:'Delivered'},
+      {name:'Noura Alturayeif', office:'301',       item:'Screen',status:'Delivered'},
+      {name:'Yasir Alanazi',    office:'302',       item:'Screen',status:'Delivered'},
+      {name:'Mohammed Alhashem',office:'Open Space',item:'Screen',status:'Delivered'},
+    ]
+  },
+  onboarding:[
+    {name:'Mishal Alshaheen',  dept:'Infrastructure Security AI', title:'Specialist',                    total:5,comp:5,prog:0,delay:0},
+    {name:'Abdulaziz Almeer',  dept:'Energy Resources',           title:'VP Energy',                     total:0,comp:0,prog:0,delay:0},
+    {name:'Mohammed Alhashem', dept:'Software Development DevOps',title:'Principal',                     total:0,comp:0,prog:0,delay:0},
+    {name:'Yasir Alanazi',     dept:'Advanced Technologies Lab',  title:'Sr. Principal Data Science',    total:0,comp:0,prog:0,delay:0},
+    {name:'Noura Alturayeif',  dept:'AI Research',                title:'Expert',                        total:0,comp:0,prog:0,delay:0},
+  ]
+};
+
+const totalOff  = RAW.floors.reduce((a,f)=>a+f.private,0);
+const totalOpen = RAW.floors.reduce((a,f)=>a+f.open,0);
+const occPriv   = RAW.floors.reduce((a,f)=>a+f.occPrivate,0);
+const occOpen   = RAW.floors.reduce((a,f)=>a+f.occOpen,0);
+const available = RAW.floors.reduce((a,f)=>a+f.available,0);
+const totalAll  = RAW.floors.reduce((a,f)=>a+f.total,0);
+
+let occChartInst=null, itChartInst=null, opsDonutInst=null;
+let currentFactor=1;
+
+// ── Scale data ─────────────────────────────────
+function sc(v,f){return Math.max(0,Math.round(v*f))}
+
+// ══════════════════════════════════════════════
+// BUILD CHARTS
+// ══════════════════════════════════════════════
+function buildOccDonut(f){
+  const ctx=document.getElementById('occChart').getContext('2d');
+  if(occChartInst) occChartInst.destroy();
+  const o=sc(occPriv,f),av=sc(available,f),op=sc(occOpen,f);
+  const tot=o+av+op||1;
+  occChartInst=new Chart(ctx,{
+    type:'doughnut',
+    data:{datasets:[{data:[o,av,op],backgroundColor:['#1D7A4F','#F97316','#F59E0B'],borderWidth:0,hoverOffset:5}]},
+    options:{
+      cutout:'73%',responsive:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${c.parsed}`}}},
+      onClick:(_,els)=>{if(els.length)openDrill('Occupancy Breakdown')}
+    }
+  });
+  document.getElementById('occPct').textContent=Math.round(o/tot*100)+'%';
+  document.getElementById('leg1').textContent=`Occupied – ${o}`;
+  document.getElementById('leg2').textContent=`Available – ${av}`;
+  document.getElementById('leg3').textContent=`Open Space – ${op}`;
+  document.getElementById('sTotalOff').textContent=totalAll;
+  document.getElementById('sOccOff').textContent=o;
+  document.getElementById('sOpenDesks').textContent=totalOpen;
+  document.getElementById('sAvail').textContent=av;
+}
+
+function buildFloor(f){
+  const g=document.getElementById('fpGrid');g.innerHTML='';
+  const o=sc(occPriv,f),av=sc(available,f),op=sc(occOpen,f);
+  const cells=[];
+  for(let i=0;i<o;i++) cells.push('occ');
+  for(let i=0;i<av;i++) cells.push('avail');
+  for(let i=0;i<op;i++) cells.push('open');
+  while(cells.length<42) cells.push('util');
+  for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
+  const labels={occ:'Occupied',avail:'Available',open:'Open Space',util:'Utility'};
+  cells.forEach(t=>{
+    const c=document.createElement('div');
+    c.className=`fp-cell ${t}`;
+    c.title=labels[t];
+    c.onclick=()=>openDrill(labels[t]+' Offices');
+    g.appendChild(c);
+  });
+}
+
+function buildOpsBar(f){
+  const el=document.getElementById('opsBarChart');el.innerHTML='';
+  const tot=sc(RAW.opsTotal.total,f)||1;
+  const colors=['#1D7A4F','#1E3D5C','#2EA866','#F59E0B','#64748B'];
+  RAW.ops.forEach((o,i)=>{
+    const v=sc(o.total,f);
+    const pct=Math.round(v/tot*100)||0;
+    const row=document.createElement('div');row.className='hbar-row';
+    row.innerHTML=`<span class="hbar-name">${o.cat}</span>
+      <div class="hbar-track" onclick="openDrill('${o.cat} Maintenance')">
+        <div class="hbar-fill" style="width:${pct}%;background:${colors[i%colors.length]}"></div>
+      </div>
+      <span class="hbar-val">${v} (${pct}%)</span>`;
+    el.appendChild(row);
+  });
+}
+
+function buildOpsDonut(f){
+  const ctx=document.getElementById('opsDonut').getContext('2d');
+  if(opsDonutInst) opsDonutInst.destroy();
+  const comp=sc(RAW.opsTotal.comp,f),prog=sc(RAW.opsTotal.prog,f),del=sc(RAW.opsTotal.delay,f);
+  opsDonutInst=new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels:['Completed','In Progress','Delayed'],
+      datasets:[{data:[comp,prog,del],backgroundColor:['#1D7A4F','#F59E0B','#EF4444'],borderWidth:0,hoverOffset:5}]
+    },
+    options:{
+      cutout:'58%',responsive:true,maintainAspectRatio:true,
+      plugins:{
+        legend:{display:true,position:'bottom',labels:{font:{size:9.5,family:'Inter',weight:'600'},padding:10,usePointStyle:true,pointStyleWidth:7}},
+        tooltip:{callbacks:{label:c=>`${c.label}: ${c.parsed}`}}
+      },
+      onClick:()=>openDrill('Operations Trend')
+    }
+  });
+}
+
+function buildItDonut(f){
+  const ctx=document.getElementById('itChart').getContext('2d');
+  if(itChartInst) itChartInst.destroy();
+  const del=sc(RAW.it.laptopsDel+RAW.it.screensDel,f);
+  const req=RAW.it.laptopsReq+RAW.it.screensReq;
+  const pct=Math.round(del/req*100);
+  itChartInst=new Chart(ctx,{
+    type:'doughnut',
+    data:{datasets:[{data:[pct,100-pct],backgroundColor:['#1D7A4F','#E2E8F0'],borderWidth:0}]},
+    options:{
+      cutout:'73%',responsive:false,
+      plugins:{legend:{display:false},tooltip:{enabled:false}},
+      onClick:()=>openDrill('IT Readiness Trend')
+    }
+  });
+  document.getElementById('itPctTxt').textContent=pct+'%';
+}
+
+function buildFunnel(){
+  const el=document.getElementById('funnelEl');el.innerHTML='';
+  const stages=[
+    {l:'Total Employees',v:5, c:'#0B1F3A',w:100},
+    {l:'Completed',       v:5, c:'#1D7A4F',w:68},
+    {l:'In Progress',     v:0, c:'#2EA866',w:48},
+  ];
+  stages.forEach((s,i)=>{
+    const d=document.createElement('div');d.className='fn-bar';
+    d.style=`width:${s.w}%;background:${s.c}`;
+    d.innerHTML=`${s.l} &nbsp; <strong>${s.v}</strong>`;
+    d.onclick=()=>openDrill(s.l+' Onboarding');
+    el.appendChild(d);
+    if(i<stages.length-1){
+      const a=document.createElement('div');a.className='fn-arrow';
+      a.style=`border-top:10px solid ${s.c}`;
+      el.appendChild(a);
+    }
+  });
+}
+
+function buildChecklist(){
+  const el=document.getElementById('clEl');el.innerHTML='';
+  const items=[
+    {n:'Access Card',       v:100,i:'&#128179;'},
+    {n:'Office Assignment', v:100,i:'&#127970;'},
+    {n:'IT Equipment',      v:90, i:'&#128187;'},
+    {n:'System Access',     v:0,  i:'&#128274;'},
+  ];
+  items.forEach(c=>{
+    el.innerHTML+=`<div class="cl-item">
+      <div class="cl-top"><span>${c.i} ${c.n}</span><span class="cl-pct">${c.v}%</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${c.v}%"></div></div>
+    </div>`;
+  });
+}
+
+// ══════════════════════════════════════════════
+// LOCATION FILTER – Coming Soon
+// ══════════════════════════════════════════════
+function applyFilters(){
+  const loc=document.getElementById('fLoc').value;
+
+  // Remove existing coming-soon overlays on cards
+  document.querySelectorAll('.coming-soon-overlay').forEach(e=>e.remove());
+
+  if(loc==='ader'){
+    // Show "Coming Soon" over all 4 cards
+    ['card-space','card-ops','card-it','card-onboard'].forEach(id=>{
+      const card=document.getElementById(id);
+      const ov=document.createElement('div');
+      ov.className='coming-soon-overlay';
+      ov.innerHTML=`<div class="cs-badge">
+        <div class="cs-title">Ader Tower</div>
+        <div class="cs-sub">No data available yet</div>
+        <div class="cs-dot"><span class="cs-pulse"></span>Coming Soon</div>
+      </div>`;
+      card.appendChild(ov);
+    });
+  } else {
+    renderAll(currentFactor);
+  }
+}
+
+// ══════════════════════════════════════════════
+// RENDER ALL
+// ══════════════════════════════════════════════
+function renderAll(f=1){
+  currentFactor=f;
+  document.getElementById('woTot').textContent=sc(RAW.opsTotal.total,f);
+  document.getElementById('woComp').textContent=sc(RAW.opsTotal.comp,f);
+  document.getElementById('woProg').textContent=sc(RAW.opsTotal.prog,f);
+  document.getElementById('woDel').textContent=sc(RAW.opsTotal.delay,f);
+  const rate=Math.round(RAW.opsTotal.comp/RAW.opsTotal.total*100);
+  document.getElementById('woRate').textContent=rate+'%';
+  buildOccDonut(f);buildFloor(f);
+  buildOpsBar(f);buildOpsDonut(f);
+  buildItDonut(f);buildFunnel();buildChecklist();
+}
+
+// ══════════════════════════════════════════════
+// DETAILS PANEL CONTENT
+// ══════════════════════════════════════════════
+const DETAILS = {
+  space:{
+    title:'Space & Occupancy',sub:'Floor-by-floor breakdown',
+    html:()=>`
+      <div class="p-section">
+        <div class="p-section-title">&#127970; Summary</div>
+        <div class="p-kpi-grid">
+          <div class="p-kpi"><div class="p-kpi-label">Total Offices</div><div class="p-kpi-val">${totalOff}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Occupied</div><div class="p-kpi-val green">${occPriv}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Available</div><div class="p-kpi-val gold">${available}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Open Desks Total</div><div class="p-kpi-val">${totalOpen}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Open Desks Used</div><div class="p-kpi-val green">${occOpen}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Occupancy Rate</div><div class="p-kpi-val green">${Math.round(occPriv/totalOff*100)}%</div></div>
+        </div>
+      </div>
+      <div class="p-section">
+        <div class="p-section-title">&#128196; Floor Breakdown</div>
+        <table class="dtable">
+          <thead><tr><th>Floor</th><th>Total</th><th>Private</th><th>Open</th><th>Occ. Private</th><th>Occ. Open</th><th>Available</th></tr></thead>
+          <tbody>
+            ${RAW.floors.map(f=>`<tr>
+              <td><strong>${f.name}</strong></td><td>${f.total}</td><td>${f.private}</td><td>${f.open}</td>
+              <td><span class="badge green">&#10003; ${f.occPrivate}</span></td>
+              <td>${f.occOpen}</td>
+              <td><span class="badge gold">${f.available}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`
+  },
+  ops:{
+    title:'Operations & Maintenance',sub:'Category breakdown and completion rates',
+    html:()=>`
+      <div class="p-section">
+        <div class="p-section-title">&#128202; Overall Summary</div>
+        <div class="p-kpi-grid">
+          <div class="p-kpi"><div class="p-kpi-label">Total Requests</div><div class="p-kpi-val">${RAW.opsTotal.total}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Completed</div><div class="p-kpi-val green">${RAW.opsTotal.comp}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Comp. Rate</div><div class="p-kpi-val green">${Math.round(RAW.opsTotal.comp/RAW.opsTotal.total*100)}%</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">In Progress</div><div class="p-kpi-val gold">${RAW.opsTotal.prog}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Delayed</div><div class="p-kpi-val red">${RAW.opsTotal.delay}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">On-Time Rate</div><div class="p-kpi-val green">${Math.round((RAW.opsTotal.total-RAW.opsTotal.delay)/RAW.opsTotal.total*100)}%</div></div>
+        </div>
+      </div>
+      <div class="p-section">
+        <div class="p-section-title">&#9881; Category Breakdown</div>
+        <table class="dtable">
+          <thead><tr><th>Category</th><th>Total</th><th>Completed</th><th>In Progress</th><th>Delayed</th><th>Rate</th></tr></thead>
+          <tbody>
+            ${RAW.ops.map(o=>`<tr>
+              <td><strong>${o.cat}</strong></td><td>${o.total}</td>
+              <td><span class="badge green">${o.comp}</span></td>
+              <td>${o.prog>0?`<span class="badge gold">${o.prog}</span>`:'<span style="color:var(--slate2)">–</span>'}</td>
+              <td>${o.delay>0?`<span class="badge red">${o.delay}</span>`:'<span style="color:var(--slate2)">–</span>'}</td>
+              <td><strong>${Math.round(o.comp/o.total*100)}%</strong></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`
+  },
+  it:{
+    title:'IT Readiness',sub:'Equipment delivery and IT request tracking',
+    html:()=>`
+      <div class="p-section">
+        <div class="p-section-title">&#128187; Equipment Summary</div>
+        <div class="p-kpi-grid">
+          <div class="p-kpi"><div class="p-kpi-label">Laptops Req.</div><div class="p-kpi-val">${RAW.it.laptopsReq}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Delivered</div><div class="p-kpi-val green">${RAW.it.laptopsDel}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Remaining</div><div class="p-kpi-val red">${RAW.it.laptopsRem}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Screens Req.</div><div class="p-kpi-val">${RAW.it.screensReq}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Delivered</div><div class="p-kpi-val green">${RAW.it.screensDel}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Remaining</div><div class="p-kpi-val red">${RAW.it.screensRem}</div></div>
+        </div>
+      </div>
+      <div class="p-section">
+        <div class="p-section-title">&#128666; Per-Employee Delivery</div>
+        <table class="dtable">
+          <thead><tr><th>Employee</th><th>Office</th><th>Item</th><th>Status</th></tr></thead>
+          <tbody>
+            ${RAW.it.employees.map(e=>`<tr>
+              <td><strong>${e.name}</strong></td><td>${e.office}</td><td>${e.item}</td>
+              <td><span class="badge green">&#10003; ${e.status}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="p-section">
+        <div class="p-section-title">&#128202; IT Request Summary</div>
+        <div class="p-kpi-grid">
+          <div class="p-kpi"><div class="p-kpi-label">Total Requests</div><div class="p-kpi-val">${RAW.it.totalReq}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Completed</div><div class="p-kpi-val green">${RAW.it.totalComp}</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">IT Confirmation</div><div class="p-kpi-val green" style="font-size:16px">&#10003;</div></div>
+        </div>
+      </div>`
+  },
+  onboard:{
+    title:'Employee Onboarding',sub:'New employee status and checklist details',
+    html:()=>`
+      <div class="p-section">
+        <div class="p-section-title">&#128101; Summary</div>
+        <div class="p-kpi-grid">
+          <div class="p-kpi"><div class="p-kpi-label">Total Employees</div><div class="p-kpi-val">5</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Completed</div><div class="p-kpi-val green">5</div></div>
+          <div class="p-kpi"><div class="p-kpi-label">Completion Rate</div><div class="p-kpi-val green">100%</div></div>
+        </div>
+      </div>
+      <div class="p-section">
+        <div class="p-section-title">&#128203; Employee Directory</div>
+        <table class="dtable">
+          <thead><tr><th>Employee</th><th>Department</th><th>Title</th><th>Status</th></tr></thead>
+          <tbody>
+            ${RAW.onboarding.map(e=>`<tr>
+              <td><strong>${e.name}</strong></td>
+              <td style="font-size:10.5px">${e.dept}</td>
+              <td style="font-size:10.5px">${e.title}</td>
+              <td>${e.total>0?`<span class="badge green">&#10003; Completed</span>`:`<span class="badge gray">Pending Data</span>`}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="p-section">
+        <div class="p-section-title">&#9989; Onboarding Checklist – Mishal Alshaheen</div>
+        <table class="dtable">
+          <thead><tr><th>Item</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>&#128179; Access Card</td><td><span class="badge green">&#10003; Done</span></td></tr>
+            <tr><td>&#127970; Office Assignment</td><td><span class="badge green">&#10003; Done</span></td></tr>
+            <tr><td>&#128187; IT Equipment</td><td><span class="badge green">&#10003; Done</span></td></tr>
+            <tr><td>&#128274; System Access</td><td><span class="badge gold">In Progress</span></td></tr>
+            <tr><td>&#128100; HR Orientation</td><td><span class="badge green">&#10003; Done</span></td></tr>
+          </tbody>
+        </table>
+      </div>`
+  }
+};
+
+function openDetails(sec){
+  const c=DETAILS[sec];
+  document.getElementById('panelTitle').textContent=c.title;
+  document.getElementById('panelSub').textContent=c.sub;
+  document.getElementById('panelBody').innerHTML=c.html();
+  document.getElementById('detailsOverlay').classList.add('open');
+}
+function closeDetails(){document.getElementById('detailsOverlay').classList.remove('open')}
+
+// ══════════════════════════════════════════════
+// DATE POPUP
+// ══════════════════════════════════════════════
+let dpOpen=false;
+function toggleDatePopup(e){
+  e.stopPropagation();
+  dpOpen=!dpOpen;
+  document.getElementById('datePopup').classList.toggle('show',dpOpen);
+  document.getElementById('dsTrigger').classList.toggle('open',dpOpen);
+}
+function closeDatePopup(){
+  dpOpen=false;
+  document.getElementById('datePopup').classList.remove('show');
+  document.getElementById('dsTrigger').classList.remove('open');
+}
+document.addEventListener('click',()=>{if(dpOpen)closeDatePopup()});
+document.getElementById('datePopup').addEventListener('click',e=>e.stopPropagation());
+
+const NOW='2025-06-30';
+function fmt(d){return d.toISOString().slice(0,10)}
+function fmtL(s){return new Date(s+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+function daysBetween(s,e){return Math.max(1,(new Date(e)-new Date(s))/86400000+1)}
+
+function getPresetDates(p){
+  const n=new Date(NOW);let s=new Date(n),e=new Date(n);
+  if(p==='last7') s.setDate(s.getDate()-6);
+  else if(p==='last30') s.setDate(s.getDate()-29);
+  else if(p==='thisMonth') s=new Date(n.getFullYear(),n.getMonth(),1);
+  else if(p==='lastMonth'){s=new Date(n.getFullYear(),n.getMonth()-1,1);e=new Date(n.getFullYear(),n.getMonth(),0);}
+  else if(p==='thisQ') s=new Date(n.getFullYear(),Math.floor(n.getMonth()/3)*3,1);
+  else if(p==='all'){s=new Date('2025-01-01');e=new Date('2025-06-30');}
+  return{s:fmt(s),e:fmt(e)};
+}
+function setChip(p,btn){
+  document.querySelectorAll('.dp-chips .chip').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const{s,e}=getPresetDates(p);
+  document.getElementById('dpS').value=s;
+  document.getElementById('dpE').value=e;
+}
+function commitDate(){
+  applyPeriod(document.getElementById('dpS').value,document.getElementById('dpE').value);
+  closeDatePopup();
+}
+
+// ══════════════════════════════════════════════
+// DRILL MODAL
+// ══════════════════════════════════════════════
+function openDrill(title){
+  document.getElementById('drillTitle').innerHTML='&#128197; '+title+' – Period';
+  document.getElementById('dmS').value=document.getElementById('dpS').value||'2025-01-01';
+  document.getElementById('dmE').value=document.getElementById('dpE').value||'2025-06-30';
+  syncDmPrev();
+  document.getElementById('drillOverlay').classList.add('open');
+}
+function closeDrill(){document.getElementById('drillOverlay').classList.remove('open')}
+function syncDmPrev(){
+  const s=document.getElementById('dmS').value,e=document.getElementById('dmE').value;
+  if(!s||!e)return;
+  const d=daysBetween(s,e);
+  document.getElementById('dmPrevRange').innerHTML=fmtL(s)+' &ndash; '+fmtL(e);
+  document.getElementById('dmPrevDays').textContent=d+' day'+(d>1?'s':'')+' of data';
+}
+function dmChip(p,btn){
+  document.querySelectorAll('.dm-chips .dm-chip').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const{s,e}=getPresetDates(p);
+  document.getElementById('dmS').value=s;
+  document.getElementById('dmE').value=e;
+  syncDmPrev();
+}
+function commitDrill(){
+  const s=document.getElementById('dmS').value,e=document.getElementById('dmE').value;
+  document.getElementById('dpS').value=s;
+  document.getElementById('dpE').value=e;
+  applyPeriod(s,e);
+  closeDrill();
+}
+
+// ══════════════════════════════════════════════
+// APPLY PERIOD
+// ══════════════════════════════════════════════
+function applyPeriod(s,e){
+  const d=daysBetween(s,e);
+  const f=Math.min(1,Math.max(0.08,d/180));
+  document.getElementById('dsValTxt').textContent=
+    new Date(s+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})+
+    ' – '+
+    new Date(e+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('lastUpdTxt').textContent=fmtL(e)+'  09:30 AM';
+  renderAll(f);
+  showToast('&#10003; Updated – '+d+' days selected');
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+let tTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.innerHTML=msg;t.classList.add('show');
+  if(tTimer)clearTimeout(tTimer);
+  tTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+renderAll(1);
+</script>
+</body>
+</html>
